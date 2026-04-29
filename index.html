@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>ANTON | Цифровая визитка</title>
+  <title>BOTYARA | VHS GLITCH</title>
   <style>
     * {
       margin: 0;
@@ -12,45 +12,144 @@
     }
 
     body {
-      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
-      background: #0a0c0f;
+      font-family: 'Courier New', 'Fira Code', monospace;
+      background: #000000;
       overflow: hidden;
       height: 100vh;
       width: 100vw;
+      cursor: crosshair;
     }
 
-    /* Главный контент (скрыт до окончания загрузки) */
-    .main-content {
+    /* ===== АНИМИРОВАННЫЙ VHS ФОН ===== */
+    .vhs-background {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .vhs-layer {
+      position: absolute;
+      inset: -10%;
+      background: 
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.15) 0px,
+          rgba(0, 0, 0, 0.15) 2px,
+          transparent 2px,
+          transparent 4px
+        ),
+        radial-gradient(ellipse at 50% 50%, rgba(0, 30, 10, 0.8) 0%, rgba(0, 0, 0, 0.98) 80%);
+      animation: scanlineDrift 0.1s linear infinite;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    @keyframes scanlineDrift {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(4px); }
+    }
+
+    .noise-overlay {
+      position: absolute;
+      inset: -10%;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.08"/></svg>');
+      background-repeat: repeat;
+      animation: noiseShift 0.15s steps(5) infinite;
+      z-index: 3;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+    }
+
+    @keyframes noiseShift {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2%, 1%); }
+      50% { transform: translate(1%, -1%); }
+      75% { transform: translate(-1%, -2%); }
+      100% { transform: translate(2%, 2%); }
+    }
+
+    .chromatic-aberration {
+      position: absolute;
+      inset: -5%;
+      background: radial-gradient(circle at 30% 40%, rgba(255, 0, 0, 0.12) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(0, 255, 0, 0.12) 0%, transparent 50%);
+      animation: chromaticShift 3s infinite alternate;
+      z-index: 1;
+      pointer-events: none;
+      filter: blur(30px);
+    }
+
+    @keyframes chromaticShift {
+      0% { 
+        transform: translate(-4px, 2px);
+        opacity: 0.7;
+      }
+      100% { 
+        transform: translate(5px, -3px);
+        opacity: 0.4;
+      }
+    }
+
+    .vhs-flicker {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 30% 30%, #1a1f2b, #030507);
+      background: rgba(0, 15, 5, 0.2);
+      animation: flicker 0.15s infinite;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    @keyframes flicker {
+      0% { opacity: 0.1; }
+      5% { opacity: 0.4; }
+      10% { opacity: 0.1; }
+      15% { opacity: 0.3; }
+      20% { opacity: 0.05; }
+      50% { opacity: 0.15; }
+      80% { opacity: 0.25; }
+      100% { opacity: 0.1; }
+    }
+
+    .green-monochrome {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 20, 5, 0.4);
+      mix-blend-mode: color;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* ===== ГЛАВНЫЙ КОНТЕНТ ===== */
+    .main-content {
+      position: relative;
+      z-index: 20;
+      height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0.8s;
-      z-index: 10;
-      backdrop-filter: blur(2px);
+      transition: opacity 1s ease, visibility 0s 1s;
     }
 
     .main-content.visible {
       opacity: 1;
       visibility: visible;
-      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0s;
+      transition: opacity 1s ease, visibility 0s 0s;
     }
 
-    /* Загрузочный экран */
+    /* ===== ЗАГРУЗОЧНЫЙ ЭКРАН ===== */
     .loader-screen {
       position: fixed;
       inset: 0;
-      background: #03050a;
+      background: #000000;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 100;
-      transition: opacity 0.7s ease, visibility 0s 0.7s;
+      transition: opacity 0.8s ease, visibility 0s 0.8s;
       opacity: 1;
       visibility: visible;
     }
@@ -61,401 +160,402 @@
       pointer-events: none;
     }
 
-    .glitch-text {
-      font-size: clamp(3.5rem, 15vw, 7rem);
-      font-weight: 800;
-      letter-spacing: 0.15em;
-      color: #e0f0ff;
-      text-shadow: 4px 4px 0 #ff3c78, -4px -4px 0 #00c2ff;
-      animation: glitchShift 0.8s infinite alternate;
-      margin-bottom: 2.5rem;
+    .glitch-loader-text {
+      font-family: 'Courier New', monospace;
+      font-size: clamp(4rem, 18vw, 8rem);
+      font-weight: 900;
+      letter-spacing: 0.3em;
+      color: #00ff41;
+      text-shadow: 
+        4px 0px 0px #ff003c,
+        -4px 0px 0px #00ffff,
+        0px 0px 20px #00ff41;
+      animation: glitchSkew 0.7s infinite alternate, textFlicker 0.2s infinite;
+      margin-bottom: 3rem;
       text-transform: uppercase;
       position: relative;
     }
 
-    @keyframes glitchShift {
-      0% { text-shadow: 4px 4px 0 #ff3c78, -4px -4px 0 #00c2ff; }
-      25% { text-shadow: -5px 3px 0 #ff3c78, 5px -3px 0 #00c2ff; }
-      50% { text-shadow: 3px -4px 0 #ff3c78, -3px 4px 0 #00c2ff; }
-      75% { text-shadow: -4px -5px 0 #ff3c78, 4px 5px 0 #00c2ff; }
-      100% { text-shadow: 5px 4px 0 #ff3c78, -5px -4px 0 #00c2ff; }
+    @keyframes glitchSkew {
+      0% { transform: skew(0deg, 0deg); }
+      20% { transform: skew(3deg, 0.5deg); }
+      40% { transform: skew(-2deg, -0.5deg); }
+      60% { transform: skew(1deg, 0.2deg); }
+      80% { transform: skew(-0.5deg, -0.2deg); }
+      100% { transform: skew(0deg, 0deg); }
     }
 
-    .progress-ring-container {
-      position: relative;
-      width: 130px;
-      height: 130px;
+    @keyframes textFlicker {
+      0% { opacity: 0.9; }
+      25% { opacity: 1; }
+      50% { opacity: 0.7; }
+      75% { opacity: 0.95; }
+      100% { opacity: 0.8; }
+    }
+
+    .loading-bar-container {
+      width: 280px;
+      height: 8px;
+      background: rgba(0, 255, 65, 0.1);
+      border: 2px solid rgba(0, 255, 65, 0.4);
+      box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
       margin-bottom: 2rem;
-    }
-
-    .progress-ring {
-      transform: rotate(-90deg);
-      width: 100%;
-      height: 100%;
-    }
-
-    .progress-ring circle {
-      fill: none;
-      stroke-width: 8;
-      stroke-linecap: round;
-      transition: stroke-dashoffset 0.25s ease;
-    }
-
-    .bg-circle {
-      stroke: rgba(255, 255, 255, 0.08);
-    }
-
-    .fg-circle {
-      stroke: url(#gradient);
-      filter: drop-shadow(0 0 12px #00c2ff);
-      stroke-dasharray: 351.85; /* 2*pi*56 ≈ 351.85 */
-      stroke-dashoffset: 351.85;
-    }
-
-    .percentage {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.2rem;
-      font-weight: 700;
-      color: #ffffff;
-      text-shadow: 0 0 20px #00c2ff;
-      letter-spacing: 1px;
-    }
-
-    .loading-message {
-      color: #b0c7e0;
-      font-size: 1.2rem;
-      font-weight: 400;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      opacity: 0.9;
-      animation: pulseText 1.8s infinite;
-    }
-
-    @keyframes pulseText {
-      0% { opacity: 0.5; }
-      50% { opacity: 1; }
-      100% { opacity: 0.5; }
-    }
-
-    /* Карточка профиля */
-    .profile-card {
-      background: rgba(15, 20, 30, 0.7);
-      backdrop-filter: blur(20px);
-      border-radius: 3.5rem;
-      padding: 2.8rem 2.5rem;
-      width: 90%;
-      max-width: 520px;
-      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 40px rgba(0, 180, 255, 0.3);
-      text-align: center;
-      transform: translateY(0);
-      animation: floatCard 6s ease-in-out infinite;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    @keyframes floatCard {
-      0% { transform: translateY(0px); }
-      50% { transform: translateY(-8px); }
-      100% { transform: translateY(0px); }
-    }
-
-    .avatar {
-      width: 140px;
-      height: 140px;
-      background: linear-gradient(135deg, #ff3c78, #00c2ff);
-      border-radius: 50%;
-      margin: 0 auto 1.8rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 4.5rem;
-      font-weight: 700;
-      color: white;
-      text-shadow: 0 4px 15px black;
-      box-shadow: 0 15px 35px rgba(0, 194, 255, 0.4);
       position: relative;
-      animation: avatarGlow 3s infinite alternate;
-      letter-spacing: 2px;
+      overflow: hidden;
     }
 
-    @keyframes avatarGlow {
-      from { box-shadow: 0 15px 35px rgba(255, 60, 120, 0.5); }
-      to { box-shadow: 0 20px 45px rgba(0, 194, 255, 0.7); }
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #00ff41;
+      box-shadow: 0 0 25px #00ff41;
+      transition: width 0.1s linear;
     }
 
-    .name {
-      font-size: 2.8rem;
-      font-weight: 700;
-      background: linear-gradient(to right, #ffffff, #a0d0ff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 0.25rem;
-      letter-spacing: -0.5px;
-    }
-
-    .nickname {
-      color: #6d8bb0;
+    .loading-status {
+      color: #00ff41;
+      font-family: 'Courier New', monospace;
       font-size: 1.1rem;
       letter-spacing: 4px;
       text-transform: uppercase;
+      opacity: 0.9;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; text-shadow: 0 0 15px #00ff41; }
+      100% { opacity: 0.6; }
+    }
+
+    /* ===== КАРТОЧКА ПРОФИЛЯ В VHS СТИЛЕ ===== */
+    .profile-card {
+      background: rgba(0, 5, 2, 0.75);
+      backdrop-filter: blur(5px);
+      border: 3px solid rgba(0, 255, 65, 0.5);
+      box-shadow: 
+        0 0 40px rgba(0, 255, 65, 0.3),
+        inset 0 0 30px rgba(0, 0, 0, 0.9),
+        8px 8px 0px rgba(255, 0, 60, 0.4),
+        -4px -4px 0px rgba(0, 255, 255, 0.3);
+      border-radius: 0px;
+      padding: 2.5rem 2rem;
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      position: relative;
+      animation: cardDistort 8s infinite alternate;
+      clip-path: polygon(0% 2%, 2% 0%, 98% 0%, 100% 2%, 100% 98%, 98% 100%, 2% 100%, 0% 98%);
+    }
+
+    @keyframes cardDistort {
+      0% { 
+        transform: skew(0.5deg, 0.2deg);
+        border-color: rgba(0, 255, 65, 0.5);
+      }
+      25% { 
+        transform: skew(-0.3deg, -0.1deg);
+        border-color: rgba(255, 0, 60, 0.6);
+      }
+      50% { 
+        transform: skew(0.4deg, -0.3deg);
+        border-color: rgba(0, 255, 255, 0.5);
+      }
+      75% { 
+        transform: skew(-0.6deg, 0.4deg);
+        border-color: rgba(0, 255, 65, 0.7);
+      }
+      100% { 
+        transform: skew(0.2deg, -0.2deg);
+        border-color: rgba(255, 0, 60, 0.5);
+      }
+    }
+
+    .avatar-glitch {
+      width: 130px;
+      height: 130px;
+      background: #000000;
+      border: 4px solid #00ff41;
+      box-shadow: 
+        0 0 35px rgba(0, 255, 65, 0.7),
+        inset 0 0 25px rgba(0, 0, 0, 0.8),
+        8px 0 0 rgba(255, 0, 0, 0.4),
+        -8px 0 0 rgba(0, 255, 255, 0.3);
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      font-weight: 900;
+      color: #00ff41;
+      text-shadow: 3px 3px 0 #ff003c, -3px -3px 0 #00ffff;
+      animation: avatarFlicker 2s infinite;
+      position: relative;
+      clip-path: polygon(5% 0%, 100% 0%, 95% 100%, 0% 100%);
+    }
+
+    @keyframes avatarFlicker {
+      0% { opacity: 0.9; }
+      10% { opacity: 1; }
+      15% { opacity: 0.6; }
+      25% { opacity: 0.95; }
+      30% { opacity: 0.7; }
+      100% { opacity: 0.9; }
+    }
+
+    .nickname {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #00ff41;
+      text-shadow: 
+        3px 3px 0 #ff003c,
+        -3px -3px 0 #00ffff,
+        0 0 30px #00ff41;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+      animation: textGlitch 2s infinite;
+    }
+
+    @keyframes textGlitch {
+      0% { transform: translate(0); }
+      92% { transform: translate(0); }
+      93% { transform: translate(-3px, 1px); }
+      94% { transform: translate(3px, -1px); }
+      95% { transform: translate(0); }
+      100% { transform: translate(0); }
+    }
+
+    .subtitle {
+      color: #00cc44;
+      font-size: 0.9rem;
+      letter-spacing: 6px;
+      text-transform: uppercase;
       margin-bottom: 1.8rem;
+      opacity: 0.8;
     }
 
     .age-block {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 3rem;
-      padding: 0.9rem 1.8rem;
+      background: rgba(0, 0, 0, 0.7);
+      border: 2px solid rgba(0, 255, 65, 0.6);
+      padding: 0.7rem 1.8rem;
       display: inline-flex;
-      align-items: baseline;
-      gap: 0.5rem;
-      margin-bottom: 2.2rem;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(10px);
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
     }
 
     .age-label {
-      color: #8899bb;
-      font-weight: 500;
-      font-size: 1rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
+      color: #00ff41;
+      font-weight: 700;
+      letter-spacing: 3px;
+      font-size: 0.9rem;
     }
 
     .dynamic-age {
-      font-size: 2.5rem;
-      font-weight: 700;
-      background: linear-gradient(180deg, #ffcc80, #ff8a5c);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #00ff41;
+      text-shadow: 0 0 25px #00ff41, 0 0 50px #00ff41;
       line-height: 1;
-      min-width: 70px;
-      text-align: center;
+      font-family: 'Courier New', monospace;
     }
 
-    .small-date {
-      color: #7b8da0;
-      font-size: 0.9rem;
+    .birth-date {
+      color: #00aa33;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
       margin-left: 0.3rem;
     }
 
     .bio {
-      color: #cbd5e6;
-      font-size: 1.15rem;
-      line-height: 1.6;
-      margin: 1.5rem 0 2rem;
-      padding: 0 0.5rem;
-      font-weight: 400;
-      background: rgba(0,0,0,0.25);
-      border-radius: 2rem;
-      padding: 1.2rem 1rem;
+      color: #00cc44;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin: 1.5rem 0;
+      padding: 1rem;
+      background: rgba(0, 255, 65, 0.05);
+      border: 1px dashed rgba(0, 255, 65, 0.3);
+      text-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
     }
 
     .tags {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.7rem;
-      margin-top: 0.8rem;
+      gap: 0.6rem;
+      margin: 1.2rem 0 0.8rem;
     }
 
     .tag {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 0.5rem 1.3rem;
-      border-radius: 2rem;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: #ccdeff;
-      backdrop-filter: blur(5px);
-      transition: 0.25s;
-      letter-spacing: 0.4px;
+      background: rgba(0, 0, 0, 0.8);
+      border: 1px solid #00ff41;
+      padding: 0.4rem 1.2rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #00ff41;
+      text-transform: uppercase;
+      box-shadow: 0 0 12px rgba(0, 255, 65, 0.2);
+      transition: 0.2s;
     }
 
     .tag:hover {
-      background: rgba(0, 194, 255, 0.2);
-      border-color: #00c2ff;
-      color: white;
+      background: #00ff41;
+      color: #000000;
+      box-shadow: 0 0 30px #00ff41;
     }
 
-    .footer-note {
-      margin-top: 2.2rem;
-      color: #4a5b70;
-      font-size: 0.8rem;
-      letter-spacing: 2px;
+    .footer-glitch {
+      margin-top: 1.8rem;
+      color: #007722;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      animation: glitchText 1.5s infinite;
+    }
+
+    @keyframes glitchText {
+      0% { opacity: 0.7; }
+      50% { opacity: 0.3; }
+      100% { opacity: 0.7; }
     }
 
     @media (max-width: 480px) {
       .profile-card {
-        padding: 2rem 1.5rem;
+        padding: 1.8rem 1.2rem;
       }
-      .name {
-        font-size: 2.2rem;
+      .nickname {
+        font-size: 1.8rem;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Экран загрузки -->
-  <div class="loader-screen" id="loaderScreen">
-    <div class="glitch-text">ANTON</div>
-    <div class="progress-ring-container">
-      <svg class="progress-ring" viewBox="0 0 120 120">
-        <defs>
-          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#ff3c78" />
-            <stop offset="100%" stop-color="#00c2ff" />
-          </linearGradient>
-        </defs>
-        <circle class="bg-circle" cx="60" cy="60" r="56"/>
-        <circle class="fg-circle" id="progressCircle" cx="60" cy="60" r="56"/>
-      </svg>
-      <div class="percentage" id="percentDisplay">0%</div>
-    </div>
-    <div class="loading-message">Инициализация личности</div>
+  <!-- VHS ФОН -->
+  <div class="vhs-background">
+    <div class="chromatic-aberration"></div>
+    <div class="vhs-layer"></div>
+    <div class="noise-overlay"></div>
+    <div class="vhs-flicker"></div>
+    <div class="green-monochrome"></div>
   </div>
 
-  <!-- Основной контент (визитка) -->
+  <!-- ЭКРАН ЗАГРУЗКИ -->
+  <div class="loader-screen" id="loaderScreen">
+    <div class="glitch-loader-text">BOTYARA</div>
+    <div class="loading-bar-container">
+      <div class="loading-bar-fill" id="loadingBarFill"></div>
+    </div>
+    <div class="loading-status" id="loadingStatus">ЗАГРУЗКА...</div>
+  </div>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
   <div class="main-content" id="mainContent">
     <div class="profile-card">
-      <div class="avatar">A</div>
-      <div class="name">Антон</div>
-      <div class="nickname">@anton.digital</div>
+      <div class="avatar-glitch">B</div>
+      <div class="nickname">Botyara</div>
+      <div class="subtitle">/// digital_entity ///</div>
       
       <div class="age-block">
-        <span class="age-label">Возраст</span>
-        <span class="dynamic-age" id="liveAge">17</span>
-        <span class="small-date">17.06.2007</span>
+        <span class="age-label">ВОЗРАСТ</span>
+        <span class="dynamic-age" id="liveAge">18</span>
+        <span class="birth-date">17.06.2007</span>
       </div>
       
       <div class="bio">
-        🚀 Разработчик, энтузиаст технологий и создатель цифровых миров.  
-        Люблю чистый код, футуристичный дизайн и скорость.
+        ▓▓▓ ПОВРЕЖДЁННЫЙ ФАЙЛ ▓▓▓<br>
+        ИГРОВОЙ РЕЖИМ АКТИВИРОВАН<br>
+        GLITCH • VHS • ANALOG HORROR<br>
+        СБОЙ СИСТЕМЫ...
       </div>
       
       <div class="tags">
-        <span class="tag">💻 Fullstack</span>
-        <span class="tag">🎨 Дизайн</span>
-        <span class="tag">⚡ React</span>
-        <span class="tag">🧠 AI</span>
-        <span class="tag">🌌 Киберпанк</span>
+        <span class="tag">🎮 GAMER</span>
+        <span class="tag">📼 VHS</span>
+        <span class="tag">💀 HORROR</span>
+        <span class="tag">🔪 GLITCH</span>
+        <span class="tag">📡 SIGNAL</span>
       </div>
-      <div class="footer-note">•  LIVE  •  AUTO-UPDATING  •</div>
+      <div class="footer-glitch">/// SIGNAL LOST /// 2007 ///</div>
     </div>
   </div>
 
   <script>
     (function() {
-      // ---------- ДАТА РОЖДЕНИЯ ----------
-      const BIRTH_DATE = new Date(2007, 5, 17); // 17 июня 2007 (месяцы 0-11)
+      // ДАТА РОЖДЕНИЯ: 17 июня 2007
+      const BIRTH_DATE = new Date(2007, 5, 17);
       
-      // ---------- ЭЛЕМЕНТЫ ----------
+      // Элементы
       const loaderScreen = document.getElementById('loaderScreen');
       const mainContent = document.getElementById('mainContent');
-      const progressCircle = document.getElementById('progressCircle');
-      const percentDisplay = document.getElementById('percentDisplay');
+      const loadingBarFill = document.getElementById('loadingBarFill');
+      const loadingStatus = document.getElementById('loadingStatus');
       const liveAgeElement = document.getElementById('liveAge');
 
-      // Длина окружности (r=56 => 2*pi*56 ≈ 351.85)
-      const CIRCUMFERENCE = 2 * Math.PI * 56;
-      progressCircle.style.strokeDasharray = CIRCUMFERENCE;
-      progressCircle.style.strokeDashoffset = CIRCUMFERENCE;
-
-      // ---------- ФУНКЦИЯ ВЫЧИСЛЕНИЯ ВОЗРАСТА (точная, с годами и десятичной частью) ----------
-      function calculateDetailedAge(birthDate, currentDate = new Date()) {
+      // Функция вычисления ЦЕЛОГО возраста (полных лет)
+      function calculateAge(birthDate) {
+        const today = new Date();
         const birth = new Date(birthDate);
-        const now = new Date(currentDate);
+        let age = today.getFullYear() - birth.getFullYear();
+        const monthDiff = today.getMonth() - birth.getMonth();
         
-        let years = now.getFullYear() - birth.getFullYear();
-        
-        // День рождения в текущем году
-        const birthdayThisYear = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
-        
-        // Если день рождения ещё не наступил в этом году, уменьшаем years на 1
-        if (now < birthdayThisYear) {
-          years--;
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+          age--;
         }
-        
-        // Определяем начало последнего года (последний день рождения)
-        const lastBirthday = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
-        if (now < lastBirthday) {
-          // значит последний др был в прошлом году
-          lastBirthday.setFullYear(now.getFullYear() - 1);
-        }
-        
-        // Разница в миллисекундах между сейчас и последним днём рождения
-        const diffMs = now - lastBirthday;
-        
-        // Сколько миллисекунд в году (от последнего др до следующего)
-        const nextBirthday = new Date(lastBirthday);
-        nextBirthday.setFullYear(lastBirthday.getFullYear() + 1);
-        const yearMs = nextBirthday - lastBirthday;
-        
-        // Дробная часть года (от 0 до 1)
-        const fraction = Math.min(1, Math.max(0, diffMs / yearMs));
-        
-        // Возвращаем число с плавающей точкой (например 17.43)
-        return years + fraction;
+        return age;
       }
 
-      // ---------- ОБНОВЛЕНИЕ ВОЗРАСТА НА СТРАНИЦЕ ----------
+      // Обновление возраста (целое число)
       function updateAgeDisplay() {
-        if (!liveAgeElement) return;
-        const ageValue = calculateDetailedAge(BIRTH_DATE);
-        // Показываем возраст с 8 знаками после запятой, чтобы было видно постоянное изменение
-        // Но для красоты ограничим 6 знаками, всё равно меняется плавно.
-        liveAgeElement.textContent = ageValue.toFixed(8);
+        if (liveAgeElement) {
+          const age = calculateAge(BIRTH_DATE);
+          liveAgeElement.textContent = age;
+        }
       }
 
-      // Запускаем обновление возраста каждые 50 мс (20 раз в секунду) для эффекта живого счётчика
-      setInterval(updateAgeDisplay, 50);
-      // Немедленное обновление
+      // Проверяем возраст каждую минуту (на случай смены даты)
       updateAgeDisplay();
+      setInterval(updateAgeDisplay, 60000);
 
-      // ---------- СИМУЛЯЦИЯ ЗАГРУЗКИ ----------
+      // Также обновляем при фокусе окна
+      window.addEventListener('focus', updateAgeDisplay);
+
+      // СИМУЛЯЦИЯ ЗАГРУЗКИ
       function simulateLoading() {
         let progress = 0;
-        const totalDuration = 2800; // общая длительность загрузки 2.8 секунды
-        const intervalTime = 35;    // шаг обновления
-        const steps = totalDuration / intervalTime;
-        const increment = 100 / steps;
+        const duration = 3000;
+        const interval = 40;
+        const increment = 100 / (duration / interval);
         
-        const interval = setInterval(() => {
+        const loadingInterval = setInterval(() => {
           progress += increment;
           if (progress >= 100) {
             progress = 100;
-            clearInterval(interval);
+            clearInterval(loadingInterval);
+            loadingBarFill.style.width = '100%';
+            loadingStatus.textContent = 'ГОТОВО';
             
-            // Обновляем визуал на 100%
-            const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
-            progressCircle.style.strokeDashoffset = offset;
-            percentDisplay.textContent = '100%';
-            
-            // Завершение загрузки: скрываем лоадер, показываем контент
             setTimeout(() => {
               loaderScreen.classList.add('hidden');
               mainContent.classList.add('visible');
-            }, 200);
+            }, 300);
           } else {
-            const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
-            progressCircle.style.strokeDashoffset = offset;
-            percentDisplay.textContent = Math.floor(progress) + '%';
+            loadingBarFill.style.width = progress + '%';
+            if (progress < 30) {
+              loadingStatus.textContent = 'ИНИЦИАЛИЗАЦИЯ...';
+            } else if (progress < 60) {
+              loadingStatus.textContent = 'ЗАГРУЗКА ДАННЫХ...';
+            } else if (progress < 90) {
+              loadingStatus.textContent = 'ПОИСК СИГНАЛА...';
+            } else {
+              loadingStatus.textContent = 'ЗАВЕРШЕНИЕ...';
+            }
           }
-        }, intervalTime);
+        }, interval);
       }
 
-      // Запускаем загрузку сразу
       simulateLoading();
-
-      // Дополнительно: если пользователь захочет увидеть точную дату, возраст уже динамический.
-      // Также убедимся, что при сворачивании/разворачивании возраст остаётся актуальным.
-      window.addEventListener('focus', () => {
-        updateAgeDisplay();
-      });
     })();
   </script>
 </body>
