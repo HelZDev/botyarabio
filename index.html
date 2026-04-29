@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ANTON | Цифровая визитка</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0a0c0f;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Главный контент (скрыт до окончания загрузки) */
+    .main-content {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 30%, #1a1f2b, #030507);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0.8s;
+      z-index: 10;
+      backdrop-filter: blur(2px);
+    }
+
+    .main-content.visible {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.8s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0s;
+    }
+
+    /* Загрузочный экран */
+    .loader-screen {
+      position: fixed;
+      inset: 0;
+      background: #03050a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: opacity 0.7s ease, visibility 0s 0.7s;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .loader-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .glitch-text {
+      font-size: clamp(3.5rem, 15vw, 7rem);
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      color: #e0f0ff;
+      text-shadow: 4px 4px 0 #ff3c78, -4px -4px 0 #00c2ff;
+      animation: glitchShift 0.8s infinite alternate;
+      margin-bottom: 2.5rem;
+      text-transform: uppercase;
+      position: relative;
+    }
+
+    @keyframes glitchShift {
+      0% { text-shadow: 4px 4px 0 #ff3c78, -4px -4px 0 #00c2ff; }
+      25% { text-shadow: -5px 3px 0 #ff3c78, 5px -3px 0 #00c2ff; }
+      50% { text-shadow: 3px -4px 0 #ff3c78, -3px 4px 0 #00c2ff; }
+      75% { text-shadow: -4px -5px 0 #ff3c78, 4px 5px 0 #00c2ff; }
+      100% { text-shadow: 5px 4px 0 #ff3c78, -5px -4px 0 #00c2ff; }
+    }
+
+    .progress-ring-container {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      margin-bottom: 2rem;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+    }
+
+    .progress-ring circle {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.25s ease;
+    }
+
+    .bg-circle {
+      stroke: rgba(255, 255, 255, 0.08);
+    }
+
+    .fg-circle {
+      stroke: url(#gradient);
+      filter: drop-shadow(0 0 12px #00c2ff);
+      stroke-dasharray: 351.85; /* 2*pi*56 ≈ 351.85 */
+      stroke-dashoffset: 351.85;
+    }
+
+    .percentage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 20px #00c2ff;
+      letter-spacing: 1px;
+    }
+
+    .loading-message {
+      color: #b0c7e0;
+      font-size: 1.2rem;
+      font-weight: 400;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      animation: pulseText 1.8s infinite;
+    }
+
+    @keyframes pulseText {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+
+    /* Карточка профиля */
+    .profile-card {
+      background: rgba(15, 20, 30, 0.7);
+      backdrop-filter: blur(20px);
+      border-radius: 3.5rem;
+      padding: 2.8rem 2.5rem;
+      width: 90%;
+      max-width: 520px;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 40px rgba(0, 180, 255, 0.3);
+      text-align: center;
+      transform: translateY(0);
+      animation: floatCard 6s ease-in-out infinite;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @keyframes floatCard {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0px); }
+    }
+
+    .avatar {
+      width: 140px;
+      height: 140px;
+      background: linear-gradient(135deg, #ff3c78, #00c2ff);
+      border-radius: 50%;
+      margin: 0 auto 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 4px 15px black;
+      box-shadow: 0 15px 35px rgba(0, 194, 255, 0.4);
+      position: relative;
+      animation: avatarGlow 3s infinite alternate;
+      letter-spacing: 2px;
+    }
+
+    @keyframes avatarGlow {
+      from { box-shadow: 0 15px 35px rgba(255, 60, 120, 0.5); }
+      to { box-shadow: 0 20px 45px rgba(0, 194, 255, 0.7); }
+    }
+
+    .name {
+      font-size: 2.8rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffffff, #a0d0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.5px;
+    }
+
+    .nickname {
+      color: #6d8bb0;
+      font-size: 1.1rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 1.8rem;
+    }
+
+    .age-block {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3rem;
+      padding: 0.9rem 1.8rem;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 2.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+    }
+
+    .age-label {
+      color: #8899bb;
+      font-weight: 500;
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .dynamic-age {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(180deg, #ffcc80, #ff8a5c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .small-date {
+      color: #7b8da0;
+      font-size: 0.9rem;
+      margin-left: 0.3rem;
+    }
+
+    .bio {
+      color: #cbd5e6;
+      font-size: 1.15rem;
+      line-height: 1.6;
+      margin: 1.5rem 0 2rem;
+      padding: 0 0.5rem;
+      font-weight: 400;
+      background: rgba(0,0,0,0.25);
+      border-radius: 2rem;
+      padding: 1.2rem 1rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+    }
+
+    .tag {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.5rem 1.3rem;
+      border-radius: 2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #ccdeff;
+      backdrop-filter: blur(5px);
+      transition: 0.25s;
+      letter-spacing: 0.4px;
+    }
+
+    .tag:hover {
+      background: rgba(0, 194, 255, 0.2);
+      border-color: #00c2ff;
+      color: white;
+    }
+
+    .footer-note {
+      margin-top: 2.2rem;
+      color: #4a5b70;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 480px) {
+      .profile-card {
+        padding: 2rem 1.5rem;
+      }
+      .name {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Экран загрузки -->
+  <div class="loader-screen" id="loaderScreen">
+    <div class="glitch-text">ANTON</div>
+    <div class="progress-ring-container">
+      <svg class="progress-ring" viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff3c78" />
+            <stop offset="100%" stop-color="#00c2ff" />
+          </linearGradient>
+        </defs>
+        <circle class="bg-circle" cx="60" cy="60" r="56"/>
+        <circle class="fg-circle" id="progressCircle" cx="60" cy="60" r="56"/>
+      </svg>
+      <div class="percentage" id="percentDisplay">0%</div>
+    </div>
+    <div class="loading-message">Инициализация личности</div>
+  </div>
+
+  <!-- Основной контент (визитка) -->
+  <div class="main-content" id="mainContent">
+    <div class="profile-card">
+      <div class="avatar">A</div>
+      <div class="name">Антон</div>
+      <div class="nickname">@anton.digital</div>
+      
+      <div class="age-block">
+        <span class="age-label">Возраст</span>
+        <span class="dynamic-age" id="liveAge">17</span>
+        <span class="small-date">17.06.2007</span>
+      </div>
+      
+      <div class="bio">
+        🚀 Разработчик, энтузиаст технологий и создатель цифровых миров.  
+        Люблю чистый код, футуристичный дизайн и скорость.
+      </div>
+      
+      <div class="tags">
+        <span class="tag">💻 Fullstack</span>
+        <span class="tag">🎨 Дизайн</span>
+        <span class="tag">⚡ React</span>
+        <span class="tag">🧠 AI</span>
+        <span class="tag">🌌 Киберпанк</span>
+      </div>
+      <div class="footer-note">•  LIVE  •  AUTO-UPDATING  •</div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- ДАТА РОЖДЕНИЯ ----------
+      const BIRTH_DATE = new Date(2007, 5, 17); // 17 июня 2007 (месяцы 0-11)
+      
+      // ---------- ЭЛЕМЕНТЫ ----------
+      const loaderScreen = document.getElementById('loaderScreen');
+      const mainContent = document.getElementById('mainContent');
+      const progressCircle = document.getElementById('progressCircle');
+      const percentDisplay = document.getElementById('percentDisplay');
+      const liveAgeElement = document.getElementById('liveAge');
+
+      // Длина окружности (r=56 => 2*pi*56 ≈ 351.85)
+      const CIRCUMFERENCE = 2 * Math.PI * 56;
+      progressCircle.style.strokeDasharray = CIRCUMFERENCE;
+      progressCircle.style.strokeDashoffset = CIRCUMFERENCE;
+
+      // ---------- ФУНКЦИЯ ВЫЧИСЛЕНИЯ ВОЗРАСТА (точная, с годами и десятичной частью) ----------
+      function calculateDetailedAge(birthDate, currentDate = new Date()) {
+        const birth = new Date(birthDate);
+        const now = new Date(currentDate);
+        
+        let years = now.getFullYear() - birth.getFullYear();
+        
+        // День рождения в текущем году
+        const birthdayThisYear = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+        
+        // Если день рождения ещё не наступил в этом году, уменьшаем years на 1
+        if (now < birthdayThisYear) {
+          years--;
+        }
+        
+        // Определяем начало последнего года (последний день рождения)
+        const lastBirthday = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+        if (now < lastBirthday) {
+          // значит последний др был в прошлом году
+          lastBirthday.setFullYear(now.getFullYear() - 1);
+        }
+        
+        // Разница в миллисекундах между сейчас и последним днём рождения
+        const diffMs = now - lastBirthday;
+        
+        // Сколько миллисекунд в году (от последнего др до следующего)
+        const nextBirthday = new Date(lastBirthday);
+        nextBirthday.setFullYear(lastBirthday.getFullYear() + 1);
+        const yearMs = nextBirthday - lastBirthday;
+        
+        // Дробная часть года (от 0 до 1)
+        const fraction = Math.min(1, Math.max(0, diffMs / yearMs));
+        
+        // Возвращаем число с плавающей точкой (например 17.43)
+        return years + fraction;
+      }
+
+      // ---------- ОБНОВЛЕНИЕ ВОЗРАСТА НА СТРАНИЦЕ ----------
+      function updateAgeDisplay() {
+        if (!liveAgeElement) return;
+        const ageValue = calculateDetailedAge(BIRTH_DATE);
+        // Показываем возраст с 8 знаками после запятой, чтобы было видно постоянное изменение
+        // Но для красоты ограничим 6 знаками, всё равно меняется плавно.
+        liveAgeElement.textContent = ageValue.toFixed(8);
+      }
+
+      // Запускаем обновление возраста каждые 50 мс (20 раз в секунду) для эффекта живого счётчика
+      setInterval(updateAgeDisplay, 50);
+      // Немедленное обновление
+      updateAgeDisplay();
+
+      // ---------- СИМУЛЯЦИЯ ЗАГРУЗКИ ----------
+      function simulateLoading() {
+        let progress = 0;
+        const totalDuration = 2800; // общая длительность загрузки 2.8 секунды
+        const intervalTime = 35;    // шаг обновления
+        const steps = totalDuration / intervalTime;
+        const increment = 100 / steps;
+        
+        const interval = setInterval(() => {
+          progress += increment;
+          if (progress >= 100) {
+            progress = 100;
+            clearInterval(interval);
+            
+            // Обновляем визуал на 100%
+            const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
+            progressCircle.style.strokeDashoffset = offset;
+            percentDisplay.textContent = '100%';
+            
+            // Завершение загрузки: скрываем лоадер, показываем контент
+            setTimeout(() => {
+              loaderScreen.classList.add('hidden');
+              mainContent.classList.add('visible');
+            }, 200);
+          } else {
+            const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
+            progressCircle.style.strokeDashoffset = offset;
+            percentDisplay.textContent = Math.floor(progress) + '%';
+          }
+        }, intervalTime);
+      }
+
+      // Запускаем загрузку сразу
+      simulateLoading();
+
+      // Дополнительно: если пользователь захочет увидеть точную дату, возраст уже динамический.
+      // Также убедимся, что при сворачивании/разворачивании возраст остаётся актуальным.
+      window.addEventListener('focus', () => {
+        updateAgeDisplay();
+      });
+    })();
+  </script>
+</body>
+</html>
